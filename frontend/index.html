@@ -1,0 +1,620 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <head>
+    <meta charset="UTF-8">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#007bff">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MandarinWell - Learn Chinese</title>
+    
+    <style>
+        /* --- 全局样式 --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        /* ... 下面保持您原来的 CSS 代码不变 ... */
+
+    <style>
+        /* --- 全局样式 --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        /* --- 顶部导航栏 (修复版) --- */
+        .navbar {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            justify-content: space-between; /* 两端对齐 */
+            align-items: center; /* 垂直居中 */
+            margin-bottom: 20px;
+            padding: 10px 0;
+            box-sizing: border-box; /* 确保padding不撑大宽度 */
+        }
+        
+        .navbar h1 {
+            margin: 0;
+            white-space: nowrap;
+            color: #333;
+        }
+
+        .user-info {
+            display: none; /* 默认隐藏 */
+            align-items: center;
+            gap: 15px; /* 元素间距 */
+            flex-wrap: wrap; /* 小屏幕允许换行 */
+        }
+        
+        #stats-display {
+            font-weight: bold;
+            color: #28a745;
+            background: #e8f5e9;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            display: inline-block; /* 强制显示 */
+        }
+
+        /* --- 按钮样式 --- */
+        .btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .btn-primary { background-color: #007bff; color: white; }
+        .btn-primary:hover { background-color: #0056b3; }
+        .btn-outline { background-color: transparent; border: 1px solid #007bff; color: #007bff; }
+        .btn-outline:hover { background-color: #e7f1ff; }
+
+        /* --- 模态框 (弹窗) --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .modal h2 { margin-top: 0; text-align: center; color: #333; }
+        .close-btn {
+            position: absolute; top: 10px; right: 15px;
+            font-size: 24px; cursor: pointer; color: #999;
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #666; }
+        .form-group input {
+            width: 100%; padding: 10px; border: 1px solid #ddd;
+            border-radius: 5px; box-sizing: border-box;
+        }
+        .switch-auth { text-align: center; margin-top: 15px; font-size: 0.9em; }
+        .switch-auth a { color: #007bff; cursor: pointer; text-decoration: underline; }
+        .error-msg { color: red; font-size: 0.9em; margin-bottom: 10px; display: none; }
+
+        /* --- 每日一词卡片 --- */
+        .daily-card {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+        .daily-label { text-transform: uppercase; letter-spacing: 2px; font-size: 0.9em; opacity: 0.8; }
+        .daily-chinese { font-size: 4em; font-weight: bold; margin: 20px 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .daily-pinyin { font-size: 1.5em; font-style: italic; margin-bottom: 10px; opacity: 0.9; }
+        .daily-meaning { font-size: 1.2em; opacity: 0.9; }
+        .refresh-btn {
+            background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.5);
+            color: white; padding: 8px 16px; border-radius: 20px; cursor: pointer;
+            margin-top: 20px; transition: all 0.3s;
+        }
+        .refresh-btn:hover { background: rgba(255,255,255,0.4); }
+
+        /* --- 筛选区域 --- */
+        .controls-section { margin-bottom: 20px; }
+        .controls-label { font-size: 0.9em; color: #666; margin-bottom: 8px; font-weight: bold; }
+        .controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 15px; }
+        button.hsk-btn.active { background-color: #28a745; border-color: #28a745; }
+
+        /* --- 卡片网格 --- */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
+        
+        /* HSK 标签 */
+        .hsk-badge {
+            position: absolute; top: 0; right: 0;
+            background: #28a745; color: white;
+            padding: 4px 10px; border-bottom-left-radius: 10px;
+            font-size: 0.75em; font-weight: bold;
+        }
+
+        .card-content { flex-grow: 1; padding-top: 10px; }
+        .card-type { font-size: 0.7rem; color: #999; text-transform: uppercase; margin-bottom: 5px; }
+        .card-chinese { font-size: 2.2em; font-weight: bold; color: #333; margin-bottom: 5px; }
+        .card-pinyin { color: #666; font-style: italic; margin-bottom: 10px; font-size: 1.1em; }
+        .card-meaning { color: #007bff; font-weight: 500; margin-bottom: 15px; }
+        
+        .speak-btn {
+            background: #f1f3f5; border: none; color: #495057;
+            cursor: pointer; font-size: 1em; padding: 8px;
+            border-radius: 5px; width: 100%;
+            transition: background 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+        }
+        .speak-btn:hover { background: #e9ecef; color: #007bff; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <div class="navbar">
+        <h1>🇨🇳 MandarinWell</h1>
+        
+        <!-- 未登录状态 -->
+        <div id="auth-buttons">
+            <button class="btn btn-primary" onclick="openModal('login')">Login</button>
+            <button class="btn btn-outline" onclick="openModal('register')">Sign Up</button>
+        </div>
+
+        <!-- 已登录状态 -->
+        <div id="user-info" class="user-info">
+            <span id="username-display">User</span>
+            <!-- 统计显示 -->
+            <span id="stats-display">Learned: 0</span>
+            <button class="btn btn-outline" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 每日一词 -->
+        <div class="daily-card" id="daily-card">
+            <div class="daily-label">Word of the Day</div>
+            <div class="daily-chinese" id="daily-chinese">...</div>
+            <div class="daily-pinyin" id="daily-pinyin">...</div>
+            <div class="daily-meaning" id="daily-meaning">...</div>
+            <button class="refresh-btn" onclick="loadDailyWord()">🔄 New Word</button>
+        </div>
+
+        <!-- 筛选区域 -->
+        <div class="controls-section">
+            <div class="controls-label">Filter by Type:</div>
+            <div class="controls" id="type-controls">
+                <button onclick="filterContent('all', this)" class="active">All</button>
+                <button onclick="filterContent('vocabulary', this)">Vocabulary</button>
+                <button onclick="filterContent('sentence', this)">Sentences</button>
+            </div>
+
+            <div class="controls-label" style="margin-top:15px;">Filter by HSK Level:</div>
+            <div class="controls" id="hsk-controls">
+                <button onclick="filterHSK('all', this)" class="hsk-btn active">All Levels</button>
+                <button onclick="filterHSK(1, this)" class="hsk-btn">HSK 1</button>
+                <button onclick="filterHSK(2, this)" class="hsk-btn">HSK 2</button>
+                <button disabled style="opacity:0.5; cursor:not-allowed;">HSK 3</button>
+                <button disabled style="opacity:0.5; cursor:not-allowed;">HSK 4</button>
+                <button disabled style="opacity:0.5; cursor:not-allowed;">HSK 5</button>
+                <button disabled style="opacity:0.5; cursor:not-allowed;">HSK 6</button>
+            </div>
+        </div>
+        
+        <!-- 列表区域 -->
+        <div id="content-area" class="card-grid">
+            <!-- JS 填充 -->
+        </div>
+    </div>
+
+    <!-- 登录/注册 模态框 -->
+    <div id="auth-modal" class="modal-overlay">
+        <div class="modal">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            
+            <!-- 登录表单 -->
+            <div id="login-form">
+                <h2>Welcome Back</h2>
+                <div class="error-msg" id="login-error"></div>
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="login-email" required placeholder="user@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="login-password" required placeholder="******">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%">Login</button>
+                </form>
+                <div class="switch-auth">
+                    Don't have an account? <a onclick="switchMode('register')">Sign Up</a>
+                </div>
+            </div>
+
+            <!-- 注册表单 -->
+            <div id="register-form" style="display:none;">
+                <h2>Create Account</h2>
+                <div class="error-msg" id="register-error"></div>
+                <form onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="reg-username" required placeholder="Your Name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="reg-email" required placeholder="user@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="reg-password" required placeholder="******">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%">Sign Up</button>
+                </form>
+                <div class="switch-auth">
+                    Already have an account? <a onclick="switchMode('login')">Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://192.168.1.10:5000';
+        let allData = [];
+        let currentType = 'all';
+        let currentHSK = 'all';
+        let authToken = localStorage.getItem('token');
+
+        // --- 检查登录状态 ---
+        function checkAuth() {
+            if (authToken) {
+                document.getElementById('auth-buttons').style.display = 'none';
+                document.getElementById('user-info').style.display = 'flex';
+                fetchUserInfo();
+                fetchStats(); 
+            } else {
+                document.getElementById('auth-buttons').style.display = 'block';
+                document.getElementById('user-info').style.display = 'none';
+            }
+        }
+
+        // --- 获取用户信息 ---
+        function fetchUserInfo() {
+            fetch(`${API_URL}/api/auth/me`, {
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.username) document.getElementById('username-display').textContent = data.username;
+            })
+            .catch(err => logout());
+        }
+
+        // --- 获取统计数据 ---
+        function fetchStats() {
+            if (!authToken) return;
+            
+            fetch(`${API_URL}/api/progress/stats`, {
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            })
+            .then(res => res.json())
+            .then(data => {
+                const statsEl = document.getElementById('stats-display');
+                if (data.learned_count !== undefined) {
+                    statsEl.textContent = `Learned: ${data.learned_count}`;
+                    statsEl.style.display = 'inline-block';
+                }
+            })
+            .catch(err => console.error("Stats error:", err));
+        }
+
+        // --- 记录学习进度 ---
+        function trackProgress(contentId) {
+            if (!authToken) return;
+
+            fetch(`${API_URL}/api/progress`, {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`
+                },
+                body: JSON.stringify({ content_id: contentId })
+            })
+            .then(res => {
+                if (res.ok) {
+                    fetchStats();
+                }
+            })
+            .catch(err => console.error("Progress tracking failed:", err));
+        }
+
+        // --- 模态框操作 ---
+        function openModal(mode) {
+            document.getElementById('auth-modal').style.display = 'flex';
+            switchMode(mode);
+        }
+        function closeModal() {
+            document.getElementById('auth-modal').style.display = 'none';
+            document.getElementById('login-error').style.display = 'none';
+            document.getElementById('register-error').style.display = 'none';
+        }
+        function switchMode(mode) {
+            if (mode === 'login') {
+                document.getElementById('login-form').style.display = 'block';
+                document.getElementById('register-form').style.display = 'none';
+            } else {
+                document.getElementById('login-form').style.display = 'none';
+                document.getElementById('register-form').style.display = 'block';
+            }
+        }
+
+        // --- 注册逻辑 ---
+        async function handleRegister(e) {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+
+            try {
+                const res = await fetch(`${API_URL}/api/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password })
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    alert('Registration successful! Please login.');
+                    switchMode('login');
+                } else {
+                    document.getElementById('register-error').textContent = data.error;
+                    document.getElementById('register-error').style.display = 'block';
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // --- 登录逻辑 ---
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const res = await fetch(`${API_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    authToken = data.token;
+                    localStorage.setItem('token', authToken);
+                    checkAuth();
+                    closeModal();
+                } else {
+                    document.getElementById('login-error').textContent = data.error;
+                    document.getElementById('login-error').style.display = 'block';
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // --- 登出逻辑 ---
+        function logout() {
+            authToken = null;
+            localStorage.removeItem('token');
+            checkAuth();
+        }
+       
+        
+       
+        // --- 语音合成 (使用在线音频，兼容性最好) ---
+        function speak(text, contentId) {
+            // 1. 记录进度
+            if (contentId) trackProgress(contentId);
+
+            // 2. 创建一个临时的 Audio 对象
+            const audio = new Audio();
+            
+            // 3. 使用百度免费的 TTS 接口 (注意：仅用于学习测试，商业项目请申请官方 Key)
+            // 编码 text 以防止特殊字符导致链接失效
+            const encodedText = encodeURIComponent(text);
+            audio.src = `https://tts.baidu.com/get_tts?ie=UTF-8&lan=zh&spd=5&text=${encodedText}`;
+            
+            // 4. 播放音频
+            audio.play().catch(error => {
+                console.error("播放失败:", error);
+                alert("Audio play failed. Please check your network connection.");
+            });
+        }
+
+        
+
+        // --- 加载每日一词 ---
+        async function loadDailyWord() {
+            try {
+                const response = await fetch(`${API_URL}/api/content/random`);
+                const data = await response.json();
+                
+                document.getElementById('daily-chinese').textContent = extractChinese(data);
+                document.getElementById('daily-pinyin').textContent = extractPinyin(data);
+                document.getElementById('daily-meaning').textContent = extractMeaning(data);
+                
+                if (data.id) trackProgress(data.id);
+                
+                speak(extractChinese(data), null); 
+            } catch (error) {
+                console.error('Error loading daily word:', error);
+            }
+        }
+
+        // --- 筛选逻辑 ---
+        function filterContent(type, btnElement) {
+            currentType = type;
+            updateButtonStyles('type-controls', btnElement);
+            applyFilters();
+        }
+
+        function filterHSK(level, btnElement) {
+            currentHSK = level;
+            updateButtonStyles('hsk-controls', btnElement);
+            applyFilters();
+        }
+
+        function updateButtonStyles(containerId, activeBtn) {
+            const container = document.getElementById(containerId);
+            Array.from(container.children).forEach(btn => btn.classList.remove('active'));
+            if(activeBtn) activeBtn.classList.add('active');
+        }
+
+        async function applyFilters() {
+            const contentArea = document.getElementById('content-area');
+            contentArea.innerHTML = '<p style="width:100%;text-align:center;">Loading...</p>';
+
+            try {
+                if (allData.length === 0) {
+                    const response = await fetch(`${API_URL}/api/content`);
+                    allData = await response.json();
+                }
+
+                const filteredData = allData.filter(item => {
+                    let typeMatch = (currentType === 'all') || (item.type === currentType);
+                    let hskMatch = true;
+                    if (currentHSK !== 'all' && item.type === 'vocabulary') {
+                        hskMatch = (item.data.level && parseInt(item.data.level) === currentHSK);
+                    } else if (currentHSK !== 'all' && item.type !== 'vocabulary') {
+                        hskMatch = false; 
+                    }
+                    return typeMatch && hskMatch;
+                });
+
+                renderCards(filteredData);
+
+            } catch (error) {
+                console.error('Error:', error);
+                contentArea.innerHTML = '<p style="color:red;text-align:center;">Failed to load content.</p>';
+            }
+        }
+
+        function renderCards(data) {
+            const contentArea = document.getElementById('content-area');
+            contentArea.innerHTML = '';
+
+            if (data.length === 0) {
+                contentArea.innerHTML = '<p style="width:100%;text-align:center;color:#888;">No content found for this filter.</p>';
+                return;
+            }
+
+            data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                let badgeHtml = '';
+                if (item.type === 'vocabulary' && item.data.level) {
+                    badgeHtml = `<div class="hsk-badge">HSK ${item.data.level}</div>`;
+                }
+
+                let contentHtml = `<div class="card-content">
+                    <div class="card-type">${item.type}</div>`;
+                
+                if (item.type === 'vocabulary') {
+                    contentHtml += `
+                        <div class="card-chinese">${item.data.word}</div>
+                        <div class="card-pinyin">${item.data.pinyin}</div>
+                        <div class="card-meaning">${item.data.meaning}</div>
+                    `;
+                } else if (item.type === 'sentence') {
+                    contentHtml += `
+                        <div class="card-chinese" style="font-size:1.6em;">${item.data.sentence}</div>
+                        <div class="card-pinyin">${item.data.pinyin}</div>
+                        <div class="card-meaning">${item.data.translation}</div>
+                    `;
+                }
+                
+                contentHtml += `</div>`;
+
+                const textToSpeak = item.type === 'vocabulary' ? item.data.word : item.data.sentence;
+                contentHtml += `
+                    <button class="speak-btn" onclick="speak('${textToSpeak}', ${item.id})">
+                        🔊 Play Audio
+                    </button>
+                `;
+
+                card.innerHTML = badgeHtml + contentHtml;
+                contentArea.appendChild(card);
+            });
+        }
+
+        function extractChinese(item) {
+            if (item.type === 'vocabulary') return item.data.word;
+            if (item.type === 'sentence') return item.data.sentence;
+            return '';
+        }
+        function extractPinyin(item) {
+            if (item.type === 'vocabulary') return item.data.pinyin;
+            if (item.type === 'sentence') return item.data.pinyin;
+            return '';
+        }
+        function extractMeaning(item) {
+            if (item.type === 'vocabulary') return item.data.meaning;
+            if (item.type === 'sentence') return item.data.translation;
+            return '';
+        }
+
+        // 初始化
+        checkAuth();
+        loadDailyWord();
+        applyFilters();
+    </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "pinyin": [
+    {"character": "你", "pinyin": "nǐ", "meaning": "you"},
+    {"character": "好", "pinyin": "hǎo", "meaning": "good"}
+  ],
+  "vocabulary": [
+    {"word": "你好", "pinyin": "nǐ hǎo", "meaning": "hello"},
+    {"word": "谢谢", "pinyin": "xiè xie", "meaning": "thank you"}
+  ],
+  "grammar": [
+    {"rule": "Subject + Verb + Object", "example": "我爱你 (wǒ ài nǐ) - I love you"}
+  ]
+}
